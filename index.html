@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlayML | Interactive Machine Learning</title>
+    <link rel="icon" type="image/png" href="logo.png?v=2">
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;500;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/main.css">
+</head>
+
+<body class="dark-theme">
+
+    <!-- Flash-preventing initial loading overlay -->
+    <div id="initial-loader">
+        <div class="loader-spinner"></div>
+    </div>
+
+    <!-- Canvas for Three.js Background -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fa-solid fa-brain"></i> <span class="highlight">Play</span>ML
+        </div>
+        <div class="nav-links">
+            <a href="#explore" class="nav-item">PlayML Universe</a>
+            <a href="#deep-learning-studio" class="nav-item">Deep Learning Studio</a>
+            <a href="#time-machine" class="nav-item">Time Machine</a>
+            <a href="#brain-mode" class="nav-item">Inside AI Brain</a>
+        </div>
+        <div class="user-progress">
+            <div class="xp-badge">
+                <i class="fa-solid fa-star"></i> <span id="user-xp">0</span> XP
+            </div>
+            <button id="dashboard-btn" class="btn btn-outline" aria-label="Open Dashboard">Dashboard</button>
+        </div>
+        <!-- Mobile Menu Toggle -->
+        <button class="mobile-toggle" aria-label="Toggle navigation" aria-expanded="false">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main id="app-container">
+
+        <!-- Global Components -->
+        <div id="global-metrics-panel" class="hidden">
+            <div class="metric-item metric-epoch">
+                <span class="metric-label">Epoch</span>
+                <span class="metric-val">0</span>
+            </div>
+            <div class="metric-item metric-loss">
+                <span class="metric-label">Loss</span>
+                <span class="metric-val">0.0000</span>
+            </div>
+            <div class="metric-item metric-accuracy">
+                <span class="metric-label">Accuracy</span>
+                <span class="metric-val">0%</span>
+            </div>
+            <div class="metric-item metric-lr">
+                <span class="metric-label">LR</span>
+                <span class="metric-val">0.01</span>
+            </div>
+        </div>
+
+
+        <!-- Hero Section -->
+        <section class="hero" id="hero">
+            <div class="hero-content">
+                <h1 class="hero-title">Learn Machine Learning <br>by <span
+                        class="highlight animate-pulse">Playing</span></h1>
+                <p class="hero-subtitle">Step into a futuristic ML laboratory. Explore algorithms through interactive
+                    simulations, manipulate real data, and watch neural networks learn in real-time.</p>
+                <div class="hero-actions">
+                    <button class="btn btn-primary" id="btn-start-exploring">Start Exploring <i
+                            class="fa-solid fa-arrow-right"></i></button>
+                    <button class="btn btn-secondary" id="btn-draw-dataset">Draw A Dataset</button>
+                </div>
+            </div>
+            <!-- Floating nodes will be injected here via JS/CSS -->
+            <div class="hero-visual" id="hero-visual-container"></div>
+        </section>
+
+        <!-- Concept Explorer Navigation / Map -->
+        <section class="concept-explorer" id="explore" style="position:relative; overflow:hidden;">
+            <div class="section-header">
+                <h2>The ML Universe</h2>
+                <p>Hover over a concept to reveal its story. Click a node to begin your interactive experiment.</p>
+            </div>
+
+            <div class="exploration-map" id="module-map">
+                <!-- SVG lines connecting nodes -->
+                <svg id="map-edges" width="100%" height="100%"
+                    style="position:absolute; top:0; left:0; z-index:0; pointer-events:none;">
+                    <!-- JS will draw connection paths here -->
+                </svg>
+
+                <div class="map-nodes-container"
+                    style="position:relative; width:100%; max-width:1000px; height:600px; margin:0 auto; z-index:1;">
+                    <!-- Regression Branch -->
+                    <div class="map-node" data-module="linear-regression" style="left: 20%; top: 30%;">
+                        <div class="node-icon"><i class="fa-solid fa-chart-line"></i></div>
+                        <span>Linear Regression</span>
+                        <div class="node-tooltip">
+                            <h4>Predicting House Prices</h4>
+                            <p>Story: Can we guess how much a house costs simply by looking at its square footage? Find
+                                the line of best fit to predict the future.</p>
+                            <span class="btn-micro">Enter Simulation</span>
+                        </div>
+                    </div>
+
+                    <!-- Expansion: Educational Nodes -->
+                    <div class="map-node" data-module="fit-simulator" style="left: 10%; top: 15%;">
+                        <div class="node-icon" style="border-color: var(--accent-success);"><i
+                                class="fa-solid fa-wave-square"></i></div>
+                        <span>Fit Simulator</span>
+                        <div class="node-tooltip">
+                            <h4>Overfitting vs Underfitting</h4>
+                            <p>Learn why more complexity isn't always better. Watch a model struggle to generalize.</p>
+                            <span class="btn-micro">Launch Sim</span>
+                        </div>
+                    </div>
+
+                    <div class="map-node" data-module="feature-explainer" style="left: 30%; top: 10%;">
+                        <div class="node-icon" style="border-color: var(--accent-warning);"><i
+                                class="fa-solid fa-list-check"></i></div>
+                        <span>Feature Hub</span>
+                        <div class="node-tooltip">
+                            <h4>Feature Importance</h4>
+                            <p>Discover which data inputs actually drive predictions in a house price model.</p>
+                            <span class="btn-micro">Explore Features</span>
+                        </div>
+                    </div>
+
+                    <!-- Classification Branch -->
+                    <div class="map-node" data-module="logistic-regression" style="left: 45%; top: 15%;">
+                        <div class="node-icon" style="border-color: rgba(255, 0, 85, 0.5);"><i
+                                class="fa-solid fa-envelope-open-text"></i></div>
+                        <span>Logistic Regression</span>
+                        <div class="node-tooltip">
+                            <h4>Spam or Not Spam?</h4>
+                            <p>Story: Your inbox is getting flooded. Teach a model to draw a hard boundary separating
+                                safe emails from malicious spam using probability.</p>
+                            <span class="btn-micro">Enter Simulation</span>
+                        </div>
+                    </div>
+
+                    <div class="map-node" data-module="decision-trees" style="left: 70%; top: 30%;">
+                        <div class="node-icon" style="border-color: rgba(0, 255, 170, 0.5);"><i
+                                class="fa-solid fa-network-wired"></i></div>
+                        <span>Decision Trees</span>
+                        <div class="node-tooltip">
+                            <h4>The Fruit Sorter</h4>
+                            <p>Story: You have a basket of apples and oranges. Learn how to ask the perfect "Yes/No"
+                                questions (size, color) to automatically sort them.</p>
+                            <span class="btn-micro">Enter Simulation</span>
+                        </div>
+                    </div>
+
+                    <!-- Deep Learning Branch -->
+                    <div class="map-node" data-module="neural-network" style="left: 50%; top: 60%;">
+                        <div class="node-icon"
+                            style="border-color: rgba(170, 0, 255, 0.5); width:80px; height:80px; font-size:2rem;"><i
+                                class="fa-solid fa-brain"></i></div>
+                        <span
+                            style="font-weight:bold; font-size:1.1rem; text-shadow: 0 0 10px rgba(170, 0, 255, 1);">Neural
+                            Networks</span>
+                        <div class="node-tooltip">
+                            <h4>Reading Handwriting</h4>
+                            <p>Story: How does the post office read messy handwritten zip codes? Build a multi-layered
+                                electronic brain that learns complex, non-linear patterns.</p>
+                            <span class="btn-micro">Build Network</span>
+                        </div>
+                    </div>
+
+                    <!-- Clustering Branch -->
+                    <div class="map-node" data-module="k-means" style="left: 25%; top: 70%;">
+                        <div class="node-icon" style="border-color: rgba(255, 204, 0, 0.5);"><i
+                                class="fa-solid fa-braille"></i></div>
+                        <span>K-Means Clustering</span>
+                        <div class="node-tooltip">
+                            <h4>Grouping Unknown Animals</h4>
+                            <p>Story: You discover a new island of creatures with no names. Group them together by
+                                similarity (weight, height) using unsupervised cluster hunting.</p>
+                            <span class="btn-micro">Find Clusters</span>
+                        </div>
+                    </div>
+
+                    <!-- Advanced Sandbox -->
+                    <div class="map-node highlight-node" data-module="custom-dataset" style="left: 75%; top: 70%;">
+                        <div class="node-icon" style="border: 2px dashed rgba(255, 255, 255, 0.8);"><i
+                                class="fa-solid fa-paintbrush"></i></div>
+                        <span>Custom Sandbox</span>
+                        <div class="node-tooltip">
+                            <h4>Design Your Own Problem</h4>
+                            <p>Story: Play God. Paint completely chaotic data points on a canvas and challenge different
+                                ML models to see if they can solve your puzzle.</p>
+                            <span class="btn-micro">Open Canvas</span>
+                        </div>
+                    </div>
+
+                    <!-- Ensemble Branch -->
+                    <div class="map-node" data-module="random-forest" style="left: 85%; top: 15%;">
+                        <div class="node-icon" style="border-color: rgba(0, 255, 100, 0.5);"><i
+                                class="fa-solid fa-tree"></i><i class="fa-solid fa-tree"
+                                style="font-size: 0.8rem; margin-left:-5px;"></i></div>
+                        <span>Random Forest</span>
+                        <div class="node-tooltip">
+                            <h4>Wisdom of the Crowd</h4>
+                            <p>Story: Why ask one person for advice when you can ask 100? See how combining many weak,
+                                random trees creates an incredibly strong ensemble model.</p>
+                            <span class="btn-micro">Enter Forest</span>
+                        </div>
+                    </div>
+
+                    <!-- Reinforcement Learning Branch -->
+                    <div class="map-node" data-module="reinforcement-learning" style="left: 10%; top: 35%;">
+                        <div class="node-icon" style="border-color: rgba(255, 100, 0, 0.5);"><i
+                                class="fa-solid fa-robot"></i></div>
+                        <span>Reinforcement Learning</span>
+                        <div class="node-tooltip">
+                            <h4>Train a Robot Dog</h4>
+                            <p>Story: How do you teach a dog tricks? You don't give it a math equation. You give it a
+                                treat when it does well! Explore the world of Trial, Error, and Reward.</p>
+                            <span class="btn-micro">Enter Matrix</span>
+                        </div>
+                    </div>
+
+                    <!-- Battle Arena Node (Center capstone) -->
+                    <div class="map-node" data-module="battle-arena"
+                        style="left: 50%; top: 35%; transform: translate(-50%, -50%) scale(1.2);">
+                        <div class="node-icon pulse-glow"
+                            style="border-color: rgba(255, 0, 85, 0.8); background: rgba(255,0,85, 0.1);"><i
+                                class="fa-solid fa-khanda" style="color:var(--accent-primary);"></i></div>
+                        <span style="color: var(--accent-primary); font-weight: bold;">ML Battle Arena</span>
+                        <div class="node-tooltip">
+                            <h4>Ultimate Showdown</h4>
+                            <p>Story: You've learned the theories. You've built the models. Now, pit them against each
+                                other in real-time. Choose your dataset, pick two fighters, and watch them battle for
+                                the highest accuracy.</p>
+                            <span class="btn-micro">Enter Arena</span>
+                        </div>
+                    </div>
+
+                    <!-- Expansion: Viral/Gamified Node -->
+                    <div class="map-node highlight-node" data-module="challenge-mode" style="left: 85%; top: 50%;">
+                        <div class="node-icon pulse-glow" style="border-color: gold;"><i class="fa-solid fa-trophy"></i>
+                        </div>
+                        <span style="color:gold;">Mission Control</span>
+                        <div class="node-tooltip">
+                            <h4>The Master Challenge</h4>
+                            <p>Test your ML intuition through a series of increasingly difficult missions.</p>
+                            <span class="btn-micro">Accept Mission</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        </section>
+
+
+
+        <!-- Dynamic Module Container (Where specific ML pages load) -->
+        <section id="active-module-container" class="hidden" aria-live="polite">
+            <!-- Content loaded via JS templates -->
+        </section>
+        <!-- Footer -->
+        <footer
+            style="text-align: center; padding: 2rem; color: var(--text-secondary); margin-top: 2rem; font-size: 0.9rem;">
+            <p>&copy; 2026 PlayML. Created by Jafrin Alam Prima &bull;
+                <a href="https://japrima.com" target="_blank" class="footer-creator-link">
+                    Learn more about the creator
+                </a>
+            </p>
+        </footer>
+    </main>
+
+    <!-- Templates for ML Modules (prevents CORS issues on local file:// execution) -->
+
+    <!-- Deep Learning Studio Landing Template -->
+    <template id="tpl-deep-learning-studio">
+        <div class="module-view">
+            <button class="btn btn-secondary btn-back" onclick="window.App.goBack()"><i
+                    class="fa-solid fa-arrow-left"></i> Back to Explorer</button>
+
+            <div class="section-header" style="text-align:center; padding-top: 2rem;">
+                <div class="planet-icon"
+                    style="color: rgba(170, 0, 255, 1); border-color: rgba(170, 0, 255, 0.5); font-size:3rem; margin-bottom:1rem; display:inline-block; padding:1.5rem; border:2px solid; border-radius:50%;">
+                    <i class="fa-solid fa-brain"></i>
+                </div>
+                <h2 class="section-title">Deep Learning Studio</h2>
+                <p class="section-subtitle" style="color: var(--text-secondary);">Jump straight into advanced neural
+                    network experiments.</p>
+                <button class="btn btn-primary mt-2"
+                    onclick="document.getElementById('dl-studio-map-container').scrollIntoView({behavior:'smooth'})">
+                    <i class="fa-solid fa-compass"></i> Start Exploring
+                </button>
+            </div>
+
+            <div class="section-content" style="padding-bottom: 2rem;">
+                <div id="dl-studio-map-container" class="explorer-map"
+                    style="position: relative; height: 60vh; min-height: 500px; width: 100%; max-width: 1000px; margin: 0 auto;">
+                    <!-- SVG Edges connecting nodes, generated dynamically -->
+                    <svg id="dl-map-edges" width="100%" height="100%"
+                        style="position: absolute; top:0; left:0; z-index:0; pointer-events: none;">
+                    </svg>
+
+                    <div id="dl-map-nodes" class="map-nodes-container"
+                        style="position: absolute; width: 100%; height: 100%; z-index: 10;">
+                        <!-- Nodes generated dynamically by dl-studio.js -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="tpl-neural-network-hub">
+        <div class="module-view">
+            <button class="btn btn-secondary btn-back" onclick="window.App.goBack()"><i
+                    class="fa-solid fa-arrow-left"></i> Back to Studio Hub</button>
+
+            <div class="module-header story-header" style="padding-top: 1rem;">
+                <div class="planet-icon"
+                    style="color: rgba(170, 0, 255, 1); border-color: rgba(170, 0, 255, 0.5); font-size:2.5rem; margin-bottom:0.5rem; display:inline-block; padding:1.2rem; border:2px solid; border-radius:50%;">
+                    <i class="fa-solid fa-brain"></i>
+                </div>
+                <h2>Neural Network <span class="highlight">Hub</span></h2>
+
+                <div class="module-story box-panel">
+                    <h4><i class="fa-solid fa-book-open"></i> The Story</h4>
+                    <p>Welcome to the bleeding edge of AI. Standard Machine Learning algorithms are powerful, but what
+                        happens when you want a computer to understand human speech, recognize faces in a crowded
+                        street, or generate art? You need something more complex. You need a Deep Learning "Brain".</p>
+                </div>
+
+                <div class="module-theory box-panel">
+                    <h4><i class="fa-solid fa-lightbulb"></i> The Theory</h4>
+                    <p>Deep Learning focuses on multi-layered Artificial Neural Networks.</p>
+                    <ul style="margin-left: 1.5rem; color: var(--text-secondary); font-size: 0.9rem;">
+                        <li><strong>Deeper Layers:</strong> Capable of hierarchical learning. The first layers see
+                            edges, the middle layers see shapes, and the final layers recognize high-level concepts
+                            (like a "cat").</li>
+                        <li><strong>Specialized Architectures:</strong> Dense connections for logic, Convolutional
+                            (CNNs) for images, and complex activation functions to squeeze patterns.</li>
+                    </ul>
+                </div>
+
+                <div
+                    style="text-align:center; padding: 2rem 0; margin-top: 1rem; background: rgba(0,0,0,0.2); border-radius: 8px; position:relative; overflow:hidden;">
+                    <h3 style="color: var(--text-secondary); margin-bottom: 1rem; font-style: italic;">This node is the
+                        root concept. Follow the branches:</h3>
+
+                    <div style="display:flex; justify-content:center; gap: 2rem; flex-wrap:wrap;">
+                        <div style="text-align:center;">
+                            <i class="fa-solid fa-arrow-down"
+                                style="color:rgba(255,255,255,0.3); font-size:2rem; animation: pulse 2s infinite;"></i>
+                            <div style="margin-top:0.5rem; font-weight:bold; color:var(--accent-primary);">DNN
+                                Playground</div>
+                        </div>
+                        <div style="text-align:center;">
+                            <i class="fa-solid fa-arrow-down"
+                                style="color:rgba(255,255,255,0.3); font-size:2rem; animation: pulse 2s infinite 0.5s;"></i>
+                            <div style="margin-top:0.5rem; font-weight:bold; color:var(--accent-primary);">CNN
+                                Visualizer</div>
+                        </div>
+                        <div style="text-align:center;">
+                            <i class="fa-solid fa-arrow-down"
+                                style="color:rgba(255,255,255,0.3); font-size:2rem; animation: pulse 2s infinite 1s;"></i>
+                            <div style="margin-top:0.5rem; font-weight:bold; color:var(--accent-primary);">Backprop
+                                Explorer</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+    <template id="tpl-linear-regression">
+        <div class="module-view">
+            <button class="btn btn-secondary btn-back" onclick="window.App.goBack()"><i
+                    class="fa-solid fa-arrow-left"></i> Back to Explorer</button>
+            <div class="module-header story-header">
+                <h2>Linear Regression: <span class="highlight">Predicting House Prices</span></h2>
+
+                <div class="module-story box-panel">
+                    <h4><i class="fa-solid fa-book-open"></i> The Story</h4>
+                    <p>Imagine you want to sell your house, but you don't know what it's worth. You look at previous
+                        sales in your neighborhood and notice a trend: generally, the larger the square footage (size),
+                        the higher the price. Can we draw a straight line through this data to guess the exact price of
+                        <em>any</em> house?
+                    </p>
+                </div>
+
+                <div class="module-theory box-panel">
+                    <h4><i class="fa-solid fa-lightbulb"></i> The Theory</h4>
+                    <p>Linear Regression tries to find the "line of best fit" through data points. It uses a
+                        mathematical equation: <code>y = w*x + b</code>.</p>
+                    <ul style="margin-left: 1.5rem; color: var(--text-secondary); font-size: 0.9rem;">
+                        <li><strong>Weight (w) / Slope:</strong> How steep the line is. For every extra square foot, how
+                            much does the price increase?</li>
+                        <li><strong>Bias (b) / Intercept:</strong> The starting value when the size is zero (e.g., base
+                            land value).</li>
+                        <li><strong>Loss (MSE):</strong> We measure how "wrong" our line is by calculating the Mean
+                            Squared Error—the average distance from our line to the actual data points. We want this to
+                            be as small as possible!</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="module-grid-2col">
+                <div class="viz-panel">
+                    <canvas id="regression-chart"></canvas>
+                </div>
+                <div class="control-panel">
+                    <h3>Model Parameters</h3>
+                    <div class="slider-group">
+                        <label>Weight (Slope, w) <i class="fa-solid fa-circle-info" data-param="learning_rate"
+                                style="font-size:0.7rem; opacity:0.6; cursor:help;"></i>: <span
+                                id="weight-val">1.00</span></label>
+                        <input type="range" id="weight-slider" min="-5" max="5" step="0.1" value="1"
+                            data-param="learning_rate">
+                    </div>
+                    <div class="slider-group">
+                        <label>Bias (Intercept, b): <span id="bias-val">0.00</span></label>
+                        <input type="range" id="bias-slider" min="-20" max="20" step="0.5" value="0">
+                    </div>
+
+                    <div class="slider-group mt-2">
+                        <label>Train/Test Split: <span id="split-val">80/20</span></label>
+                        <input type="range" id="split-slider" min="0.5" max="0.9" step="0.1" value="0.8">
+                    </div>
+
+                    <div class="replay-timeline-container hidden" id="replay-container">
+                        <label style="font-size:0.8rem; margin-bottom:0.5rem; display:block;">Training Replay (Time
+                            Travel)</label>
+                        <input type="range" id="replay-slider" min="0" max="0" step="1" value="0" style="width:100%;">
+                    </div>
+
+                    <div class="metrics-card mt-2">
+                        <h4>Train Loss: <span id="loss-display">0.00</span></h4>
+                        <h4 style="color:var(--accent-secondary);">Test Loss: <span id="test-loss-display">0.00</span>
+                        </h4>
+                        <div style="position: relative; height: 150px; width: 100%;">
+                            <canvas id="loss-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons mt-2" style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+                        <button class="btn btn-primary" id="btn-train-auto" style="flex:1;">Train Model</button>
+                        <button class="btn btn-secondary" id="btn-explain" style="flex:1;"><i
+                                class="fa-solid fa-comment-dots"></i> Explain</button>
+                        <button class="btn btn-outline" id="btn-share" style="flex:1;"><i
+                                class="fa-solid fa-share-nodes"></i> Share</button>
+                        <button class="btn btn-outline" id="btn-reset-data" style="width:100%;">New Data</button>
+                    </div>
+                    <div id="explanation-output" class="hidden mt-2"></div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="tpl-logistic-regression">
+        <div class="module-view">
+            <button class="btn btn-secondary btn-back" onclick="window.App.goBack()"><i
+                    class="fa-solid fa-arrow-left"></i> Back to Explorer</button>
+            <div class="module-header story-header">
+                <h2>Logistic Regression: <span class="highlight">Spam or Not Spam?</span></h2>
+
+                <div class="module-story box-panel">
+                    <h4><i class="fa-solid fa-book-open"></i> The Story</h4>
+                    <p>Your email inbox is getting flooded with junk mail. You want a smart filter that automatically
+                        drops bad emails into the Spam folder. By looking at features like the number of links in the
+                        email and the frequency of uppercase words, we can teach a model to separate good emails from
+                        bad ones!</p>
+                </div>
+
+                <div class="module-theory box-panel">
+                    <h4><i class="fa-solid fa-lightbulb"></i> The Theory</h4>
+                    <p>Despite having "Regression" in its name, Logistic Regression is used for
+                        <strong>Classification</strong>. It squashes its output into a probability between 0 and 1 using
+                        a Sigmoid curve.
+                    </p>
+                    <ul style="margin-left: 1.5rem; color: var(--text-secondary); font-size: 0.9rem;">
+                        <li><strong>Decision Boundary:</strong> The geometric line drawn where the probability is
+                            exactly 50%. On one side you are Class 0 (Safe), on the other you are Class 1 (Spam).</li>
+                        <li><strong>Loss (Binary Cross-Entropy):</strong> Unlike Linear Regression which measures
+                            distance, BCE measures how confident and wrong the model's probabilities are. Confidently
+                            wrong predictions receive massive penalty scores.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="module-grid-2col">
+                <div class="viz-panel" style="position: relative;">
+                    <canvas id="logistic-chart"></canvas>
+                </div>
+                <div class="control-panel">
+                    <h3>Model Parameters</h3>
+                    <div class="slider-group">
+                        <label>Weight 1 (X axis): <span id="lr-w1-val">1.00</span></label>
+                        <input type="range" id="lr-w1-slider" min="-5" max="5" step="0.1" value="1">
+                    </div>
+                    <div class="slider-group">
+                        <label>Weight 2 (Y axis): <span id="lr-w2-val">-1.00</span></label>
+                        <input type="range" id="lr-w2-slider" min="-5" max="5" step="0.1" value="-1">
+                    </div>
+                    <div class="slider-group">
+                        <label>Bias (b): <span id="lr-b-val">0.00</span></label>
+                        <input type="range" id="lr-b-slider" min="-20" max="20" step="0.5" value="0">
+                    </div>
+
+                    <div class="metrics-card mt-2">
+                        <h4>Binary Cross-Entropy Loss</h4>
+                        <div class="loss-display" id="lr-loss-display">0.00</div>
+                        <div style="position: relative; height: 150px; width: 100%;">
+                            <canvas id="lr-loss-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons mt-2" style="display:flex;gap:1rem;">
+                        <button class="btn btn-primary" id="lr-btn-train-auto">Train (Gradient Descent)</button>
+                        <button class="btn btn-outline" id="lr-btn-reset-data">New Data</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="tpl-k-means">
+        <div class="module-view">
+            <button class="btn btn-secondary btn-back" onclick="window.App.goBack()"><i
+                    class="fa-solid fa-arrow-left"></i> Back to Explorer</button>
+            <div class="module-header story-header">
+                <h2>K-Means Clustering: <span class="highlight">Grouping Unknown Animals</span></h2>
+
+                <div class="module-story box-panel">
+                    <h4><i class="fa-solid fa-book-open"></i> The Story</h4>
+                    <p>You arrive on a newly discovered island and find hundreds of strange creatures. None of them have
+                        names! You decide to group them together based on their physical similarity (for example,
+                        plotting their weight vs. height). By finding the center of these groups, we can divide them
+                        into distinct new species.</p>
+                </div>
+
+                <div class="module-theory box-panel">
+                    <h4><i class="fa-solid fa-lightbulb"></i> The Theory</h4>
+                    <p>K-Means is an <strong>Unsupervised Learning</strong> algorithm. We don't have labels (answers).
+                        We just plot the data and tell the algorithm to find <em>K</em> number of clusters.</p>
+                    <ul style="margin-left: 1.5rem; color: var(--text-secondary); font-size: 0.9rem;">
+                        <li><strong>Centroids:</strong> The center points of each cluster. The algorithm drops K random
+                            centroids on the map.</li>
+                        <li><strong>Assignment Step:</strong> Every animal is assigned to the centroid it is
+                            geographically closest to.</li>
+                        <li><strong>Update Step:</strong> The centroids move to the direct center (mean average) of all
+                            the animals assigned to them. This repeats until they stop moving!</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="module-grid-2col">
+                <div class="viz-panel" style="position: relative;">
+                    <canvas id="kmeans-chart"></canvas>
+                </div>
+                <div class="control-panel">
+                    <h3>Simulation Controls</h3>
+                    <div class="slider-group">
+                        <label>Number of Clusters (K): <span id="kmeans-k-val">3</span></label>
+                        <input type="range" id="kmeans-k-slider" min="2" max="6" step="1" value="3">
+                    </div>
+
+                    <div class="metrics-card mt-2">
+                        <h4>Algorithm Status</h4>
+                        <div style="color: var(--text-secondary); margin-top: 0.5rem;" id="kmeans-status">Waiting to
+                            initialize...</div>
+                        <h4 class="mt-2">Inertia (Variance)</h4>
+                        <div class="loss-display" id="kmeans-inertia-display" style="font-size: 1.5rem;">0.00</div>
+                    </div>
+
+                    <div class="action-buttons mt-2" style="display:flex; flex-direction:column; gap:0.5rem;">
+                        <button class="btn btn-outline" id="kmeans-btn-init">1. Initialize Centroids</button>
+                        <button class="btn btn-outline" id="kmeans-btn-step" disabled>2. Next Step (Assign &
+                            Move)</button>
+                        <button class="btn btn-primary" id="kmeans-btn-auto" disabled>Auto Run to Convergence</button>
+                        <button class="btn btn-secondary mt-2" id="kmeans-btn-reset-data">Generate New Dataset</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="tpl-neural-network">
+        <div class="module-view">
+            <button class="btn btn-secondary btn-back" onclick="window.App.goBack()"><i
+                    class="fa-solid fa-arrow-left"></i> Back to Explorer</button>
+            <div class="module-header story-header">
+                <h2>Neural Networks: <span class="highlight">Reading Handwriting</span></h2>
+
+                <div class="module-story box-panel">
+                    <h4><i class="fa-solid fa-book-open"></i> The Story</h4>
+                    <p>The post office receives millions of letters every day. A human can't read every single zip code,
+                        so they scan the envelopes. But handwriting is messy! Some 7s look like 1s. To solve this, we
+                        can build a synthetic "brain" out of connected nodes that can learn complex, messy, non-linear
+                        patterns that standard math equations can't touch.</p>
+                </div>
+
+                <div class="module-theory box-panel">
+                    <h4><i class="fa-solid fa-lightbulb"></i> The Theory</h4>
+                    <p>Neural Networks are inspired by the human brain. They are made of distinct layers of "neurons".
+                    </p>
+                    <ul style="margin-left: 1.5rem; color: var(--text-secondary); font-size: 0.9rem;">
+                        <li><strong>Hidden Layers:</strong> Layers between the input (the image) and output (the guess).
+                            Deeper layers learn more complex concepts.</li>
+                        <li><strong>Activation Functions (Sigmoid/ReLU):</strong> These act as gates. Without them, a
+                            network would just be a straight line predictor. They introduce the "curves" allowing the
+                            network to wrap its decision boundary around messy data!</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="module-grid-2col" style="grid-template-columns: 1.5fr 1fr;">
+                <div class="viz-panel" style="display:flex; flex-direction:column; gap:1rem;">
+                    <!-- Network Graph -->
+                    <div
+                        style="flex: 1; min-height: 250px; background: rgba(0,0,0,0.3); border-radius: 8px; position:relative;">
+                        <canvas id="nn-graph-canvas"
+                            style="position:absolute; top:0; left:0; width:100%; height:100%;"></canvas>
+                    </div>
+                    <!-- Output Decision Boundary -->
+                    <div style="height: 250px; background: rgba(0,0,0,0.3); border-radius: 8px; position:relative;">
+                        <canvas id="nn-boundary-canvas"
+                            style="position:absolute; top:0; left:0; width:100%; height:100%;"></canvas>
+                    </div>
+                </div>
+                <div class="control-panel">
+                    <h3>Architecture</h3>
+                    <div id="nn-layers-control"
+                        style="display:flex; flex-direction:column; gap:1rem; margin-bottom: 1rem;">
+                        <!-- dynamic layer controls injected here -->
+                    </div>
+                    <button class="btn btn-outline" id="nn-btn-add-layer" style="width:100%;"><i
+                            class="fa-solid fa-plus"></i> Add Hidden Layer</button>
+
+                    <h3 class="mt-2">Hyperparameters</h3>
+                    <div class="slider-group">
+                        <label>Learning Rate: <span id="nn-lr-val">0.05</span></label>
+                        <input type="range" id="nn-lr-slider" min="0.001" max="0.5" step="0.001" value="0.05">
+                    </div>
+                    <div class="slider-group mt-2">
+                        <label>Activation Function</label>
+                        <select id="nn-activation-select" class="btn btn-secondary"
+                            style="width:100%; text-align:left; padding:0.5rem; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); color:white; border-radius:var(--border-radius-sm);">
+                            <option value="relu">ReLU</option>
+                            <option value="sigmoid" selected>Sigmoid</option>
+                            <option value="tanh">Tanh</option>
+                        </select>
+                    </div>
+
+                    <div class="metrics-card mt-2">
+                        <h4>Epochs: <span id="nn-epoch-display">0</span></h4>
+                        <h4 style="margin-top:0.5rem;">Loss (MSE): <span id="nn-loss-display"
+                                class="highlight">0.0000</span></h4>
+                    </div>
+
+                    <div class="action-buttons mt-2" style="display:flex; gap:0.5rem;">
+                        <button class="btn btn-primary" id="nn-btn-train" style="flex:1;">Train Network</button>
+                        <button class="btn btn-secondary" id="nn-btn-reset-model" title="Reset Weights"><i
+                                class="fa-solid fa-rotate-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="tpl-decision-trees">
+        <div class="module-view">
+            <button class="btn btn-secondary btn-back" onclick="window.App.goBack()"><i
+                    class="fa-solid fa-arrow-left"></i> Back to Explorer</button>
+            <div class="module-header story-header">
+                <h2>Decision Trees: <span class="highlight">The Fruit Sorter</span></h2>
+
+                <div class="module-story box-panel">
+                    <h4><i class="fa-solid fa-book-open"></i> The Story</h4>
+                    <p>You work at an orchard and have a massive basket mixed entirely with apples and oranges. You need
+                        to build a machine to sort them. You realize you can ask "Yes/No" questions. Is it heavy? Drop
+                        it left. Is it bright orange? Drop it right. By combining simple questions, you create a tree of
+                        decisions that perfectly separates the fruit!</p>
+                </div>
+
+                <div class="module-theory box-panel">
+                    <h4><i class="fa-solid fa-lightbulb"></i> The Theory</h4>
+                    <p>Decision Trees literally partition (slice) the world into boxes based on logical rules.</p>
+                    <ul style="margin-left: 1.5rem; color: var(--text-secondary); font-size: 0.9rem;">
+                        <li><strong>Node Splitting:</strong> Picking a feature (e.g. X-axis or Y-axis) and drawing a
+                            line to separate the classes.</li>
+                        <li><strong>Gini Impurity (Loss):</strong> This is a score of how "mixed" a group is. A basket
+                            with 50 apples and 50 oranges has a terrifyingly high Gini score of 0.5. A basket of 100
+                            apples has a perfect Gini score of 0.0 (Pure!). The tree always tries to pick the slice that
+                            gives the purest resulting buckets.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="module-grid-2col">
+                <div class="viz-panel" style="position:relative;">
+                    <canvas id="dt-canvas"
+                        style="width:100%; height:100%; min-height:400px; background:rgba(0,0,0,0.3); border-radius:8px; cursor:crosshair;"></canvas>
+                </div>
+                <div class="control-panel">
+                    <h3>Tree Structure</h3>
+                    <div id="dt-nodes-container"
+                        style="background:rgba(255,255,255,0.05); padding:1rem; border-radius:8px; min-height:150px; overflow-y:auto; font-family:monospace; font-size:0.9rem; white-space:pre-wrap;">
+                        Root Node
+                    </div>
+
+                    <div class="metrics-card mt-2">
+                        <h4>Weighted Gini Impurity</h4>
+                        <div class="loss-display" id="dt-gini-display" style="font-size: 2rem;">0.500</div>
+                    </div>
+
+                    <div class="action-buttons mt-2" style="display:flex; flex-direction:column; gap:0.5rem;">
+                        <button class="btn btn-outline" id="dt-btn-split-axis">Split Axis: Vertical (X)</button>
+                        <button class="btn btn-secondary" id="dt-btn-reset">Reset Tree</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="tpl-random-forest">
+        <div class="module-view">
+            <button class="btn btn-secondary btn-back" onclick="window.App.goBack()"><i
+                    class="fa-solid fa-arrow-left"></i> Back to Explorer</button>
+            <div class="module-header story-header">
+                <h2>Random Forest: <span class="highlight">Wisdom of the Crowd</span></h2>
+
+                <div class="module-story box-panel">
+                    <h4><i class="fa-solid fa-book-open"></i> The Story</h4>
+                    <p>Imagine guessing the exact number of jellybeans in a jar. If you guess alone, you might be wildly
+                        wrong. But if you average the guesses of 100 random people, the final answer is shockingly
+                        accurate. Instead of relying on one single Decision Tree (which might overthink and memorize the
+                        noise), what if we trained 50 small, slightly confused trees and had them vote?</p>
+                </div>
+
+                <div class="module-theory box-panel">
+                    <h4><i class="fa-solid fa-lightbulb"></i> The Theory</h4>
+                    <p>Random Forest is an <strong>Ensemble</strong> method based on Bagging (Bootstrap Aggregating).
+                    </p>
+                    <ul style="margin-left: 1.5rem; color: var(--text-secondary); font-size: 0.9rem;">
+                        <li><strong>Random Subsamping:</strong> Every tree in the forest only gets to see a random
+                            fraction of the data and a random fraction of the features. This prevents all the trees from
+                            just copying each other.</li>
+                        <li><strong>Voting:</strong> For classification, all trees make a prediction, and the majority
+                            vote wins. For regression, the outputs are averaged. This massively reduces overfitting!
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="module-grid-2col">
+                <div class="viz-panel" style="position:relative;">
+                    <canvas id="rf-canvas"
+                        style="width:100%; height:100%; min-height:400px; background:rgba(0,0,0,0.3); border-radius:8px;"></canvas>
+                </div>
+                <div class="control-panel">
+                    <h3>Forest Architect</h3>
+                    <div class="slider-group">
+                        <label>Number of Trees: <span id="rf-ntrees-val">10</span></label>
+                        <input type="range" id="rf-ntrees-slider" min="1" max="50" step="1" value="10">
+                    </div>
+
+                    <div class="metrics-card mt-2">
+                        <h4>Forest Status</h4>
+                        <div id="rf-status" style="color:var(--text-secondary);">Waiting to plant trees...</div>
+                    </div>
+
+                    <div class="action-buttons mt-2" style="display:flex; flex-direction:column; gap:0.5rem;">
+                        <button class="btn btn-primary" id="rf-btn-train">Plant & Train Forest</button>
+                        <button class="btn btn-outline" id="rf-btn-reset">New Dataset (Moons)</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="tpl-reinforcement-learning">
+        <div class="module-view">
+            <button class="btn btn-secondary btn-back" onclick="window.App.goBack()"><i
+                    class="fa-solid fa-arrow-left"></i> Back to Explorer</button>
+            <div class="module-header story-header">
+                <h2>Reinforcement Learning: <span class="highlight">The Frozen Lake Maze</span></h2>
+
+                <div class="module-story box-panel">
+                    <h4><i class="fa-solid fa-book-open"></i> The Story</h4>
+                    <p>Imagine deploying a blind robot onto a frozen lake. Its goal is to reach the shiny battery pack
+                        on the other side without falling into the holes in the ice. It has no map. Instead, you punish
+                        it (-10 points) for falling in, and reward it (+100 points) for grabbing the battery. Watch as
+                        it runs 1,000 simulations, learns from its painful mistakes, and eventually discovers the
+                        perfect path.</p>
+                </div>
+
+                <div class="module-theory box-panel">
+                    <h4><i class="fa-solid fa-lightbulb"></i> The Theory</h4>
+                    <p>Reinforcement Learning relies on <strong>Trial and Error</strong>.</p>
+                    <ul style="margin-left: 1.5rem; color: var(--text-secondary); font-size: 0.9rem;">
+                        <li><strong>Q-Table (The Brain):</strong> The robot builds a giant cheat sheet. For every square
+                            (State), it learns which Action (Up/Down/Left/Right) yields the highest long-term reward.
+                        </li>
+                        <li><strong>Exploration vs Exploitation:</strong> At first, the robot moves randomly to explore
+                            the map. Over time, it starts exploiting what it knows to reliably reach the goal.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="module-grid-2col">
+                <div class="viz-panel" style="position:relative;">
+                    <canvas id="rl-canvas"
+                        style="width:100%; height:100%; min-height:450px; background:rgba(0,0,0,0.3); border-radius:8px;"></canvas>
+                </div>
+                <div class="control-panel">
+                    <h3>Q-Learning Parameters</h3>
+                    <div class="slider-group">
+                        <label>Learning Rate (Alpha): <span id="rl-alpha-val">0.1</span></label>
+                        <input type="range" id="rl-alpha-slider" min="0.01" max="1" step="0.01" value="0.1">
+                    </div>
+                    <div class="slider-group">
+                        <label>Discount Factor (Gamma): <span id="rl-gamma-val">0.9</span> <small>(Looks
+                                ahead?)</small></label>
+                        <input type="range" id="rl-gamma-slider" min="0.1" max="0.99" step="0.01" value="0.9">
+                    </div>
+
+                    <div class="metrics-card mt-2">
+                        <h4>Episode (Attempt)</h4>
+                        <div id="rl-episode-display"
+                            style="font-size: 2rem; color: var(--accent-primary); font-family: var(--font-display);">0
+                        </div>
+                        <h4 class="mt-2">Last Run Reward</h4>
+                        <div id="rl-reward-display" style="font-size: 1.2rem; margin-top:0.2rem;">0</div>
+                    </div>
+
+                    <div class="action-buttons mt-2" style="display:flex; flex-direction:column; gap:0.5rem;">
+                        <button class="btn btn-outline" id="rl-btn-step">Single Step (Play)</button>
+                        <button class="btn btn-primary" id="rl-btn-train">Fast Forward 100 Episodes</button>
+                        <button class="btn btn-secondary mt-2" id="rl-btn-reset">Erase Robot Memory</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="tpl-brain-mode">
+        <div class="module-view" style="max-width: 100%; padding: 0;">
+            <div
+                style="position: absolute; top: var(--nav-height); left: 0; width: 100vw; height: calc(100vh - var(--nav-height)); background: #000; overflow: hidden;">
+                <button class="btn btn-secondary btn-back" onclick="window.App.goBack()"
+                    style="position: absolute; top: 1rem; left: 1rem; z-index: 10; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.2);"><i
+                        class="fa-solid fa-arrow-left"></i> Exit Brain Mode</button>
+
+                <div
+                    style="position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%); z-index: 10; display:flex; gap:1rem; background: rgba(0,0,0,0.5); padding: 1rem; border-radius: var(--border-radius-md); backdrop-filter: blur(10px);">
+                    <button class="btn btn-primary" id="brain-btn-fly">Fly Through Network</button>
+                    <button class="btn btn-outline" id="brain-btn-pulse">Trigger Forward Pass</button>
+                </div>
+
+                <canvas id="brain-canvas" style="width:100%; height:100%; display:block;"></canvas>
+            </div>
+        </div>
+    </template>
+
+    <template id="tpl-time-machine">
+        <div class="module-view">
+            <button class="btn btn-secondary btn-back" onclick="window.App.goBack()"><i
+                    class="fa-solid fa-arrow-left"></i> Back to Explorer</button>
+            <div class="module-header">
+                <h2>ML Time Machine</h2>
+                <p>Scrub through training epochs to see exactly how the model learned the decision boundary over time.
+                </p>
+            </div>
+            <div class="module-grid-2col">
+                <div class="viz-panel" style="position:relative;">
+                    <canvas id="tm-chart"></canvas>
+                </div>
+                <div class="control-panel">
+                    <h3>Training Timeline</h3>
+                    <div class="slider-group mt-2">
+                        <label>Epoch: <span id="tm-epoch-val">0</span> / 100</label>
+                        <input type="range" id="tm-timeline-slider" min="0" max="100" step="1" value="0" disabled>
+                    </div>
+
+                    <div class="action-buttons mt-2" style="display:flex; gap:0.5rem;">
+                        <button class="btn btn-primary" id="tm-btn-generate" style="flex:1;">Generate History</button>
+                        <button class="btn btn-secondary" id="tm-btn-play" disabled><i class="fa-solid fa-play"></i>
+                            Auto-Play</button>
+                    </div>
+
+                    <div class="metrics-card mt-2">
+                        <h4>Loss at Epoch <span id="tm-loss-epoch">0</span></h4>
+                        <div class="loss-display" id="tm-loss-display">0.000</div>
+                        <div style="position: relative; height: 100px; width: 100%;">
+                            <canvas id="tm-loss-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="tpl-custom-dataset">
+        <div class="module-view">
+            <button class="btn btn-secondary btn-back" onclick="window.App.goBack()"><i
+                    class="fa-solid fa-arrow-left"></i> Back to Explorer</button>
+            <div class="module-header story-header">
+                <h2>Custom Sandbox: <span class="highlight">Design Your Own Problem</span></h2>
+
+                <div class="module-story box-panel">
+                    <h4><i class="fa-solid fa-book-open"></i> The Story</h4>
+                    <p>Now that you've seen how different models learn, it's time to play God. You are in control of the
+                        universe. Paint a chaotic, complex, or utterly impossible dataset on the canvas below. Can a
+                        simple line solve your maze? Or will you need the complex bending brains of a Neural Network to
+                        figure out your puzzle?</p>
+                </div>
+
+                <div class="module-theory box-panel">
+                    <h4><i class="fa-solid fa-lightbulb"></i> The Theory</h4>
+                    <p>This sandbox lets you test the concept of <strong>Model Capacity</strong>.</p>
+                    <ul style="margin-left: 1.5rem; color: var(--text-secondary); font-size: 0.9rem;">
+                        <li><strong>Linear Models (Logistic Regression):</strong> They can only draw a single, straight
+                            slice across the universe. If you paint a circle of red dots surrounded by a ring of blue
+                            dots, the straight line will fail miserably.</li>
+                        <li><strong>Non-Linear Models (Neural Networks):</strong> By adding hidden layers and activation
+                            functions, these models can warp and bend their decision boundaries to wrap around complex,
+                            chaotic shapes.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="module-grid-2col">
+                <div class="viz-panel" style="position:relative;">
+                    <canvas id="cd-canvas"
+                        style="width:100%; height:100%; min-height:400px; background:rgba(0,0,0,0.3); border-radius:8px; cursor:crosshair;"></canvas>
+                </div>
+                <div class="control-panel">
+                    <h3>Drawing Tools</h3>
+                    <div style="display:flex; gap:0.5rem;">
+                        <button class="btn btn-outline hover-glow active" id="cd-btn-class0"
+                            style="flex:1; border-color: rgba(0, 240, 255, 1);"><i class="fa-solid fa-circle"
+                                style="color:rgba(0, 240, 255, 1);"></i> Class 0</button>
+                        <button class="btn btn-outline hover-glow" id="cd-btn-class1"
+                            style="flex:1; border-color: rgba(255, 0, 85, 1);"><i class="fa-solid fa-caret-up"
+                                style="color:rgba(255, 0, 85, 1);"></i> Class 1</button>
+                    </div>
+                    <button class="btn btn-secondary mt-2" id="cd-btn-clear" style="width:100%;">Clear Canvas</button>
+
+                    <h3 class="mt-2">Train Model</h3>
+                    <div class="slider-group">
+                        <select id="cd-model-select" class="btn btn-secondary"
+                            style="width:100%; text-align:left; padding:0.5rem;">
+                            <option value="logistic">Logistic Regression (Linear)</option>
+                            <option value="nn">Neural Network (Non-linear)</option>
+                        </select>
+                    </div>
+
+                    <div class="metrics-card mt-2">
+                        <h4>Training Loss</h4>
+                        <div class="loss-display" id="cd-loss-display">0.000</div>
+                    </div>
+
+                    <div class="action-buttons mt-2" style="display:flex; gap:0.5rem;">
+                        <button class="btn btn-primary" id="cd-btn-train" style="flex:1;">Train on Custom Data</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="tpl-real-data">
+        <div class="module-view">
+            <button class="btn btn-secondary btn-back" onclick="window.App.goBack()"><i
+                    class="fa-solid fa-arrow-left"></i> Back to Explorer</button>
+            <div class="module-header">
+                <h2>Real Data Playground</h2>
+                <p>Pick a classic Machine Learning dataset and train a model on real properties, not just 2D
+                    coordinates.</p>
+            </div>
+            <div class="module-grid-2col">
+                <div class="viz-panel"
+                    style="overflow-y:auto; background:rgba(0,0,0,0.3); border-radius:8px; padding:1rem;">
+                    <h3>Data Preview <span id="rd-dataset-name"
+                            style="color:var(--accent-primary); font-size:1rem; margin-left:1rem;"></span></h3>
+                    <table id="rd-table"
+                        style="width:100%; text-align:left; border-collapse: collapse; margin-top:1rem; font-size:0.9rem;">
+                        <!-- JS injected table -->
+                    </table>
+                </div>
+                <div class="control-panel">
+                    <h3>Dataset Selection</h3>
+                    <div class="slider-group">
+                        <select id="rd-dataset-select" class="btn btn-secondary"
+                            style="width:100%; text-align:left; padding:0.5rem;">
+                            <option value="iris">Iris Flower (Classification)</option>
+                            <option value="titanic">Titanic Survival (Classification)</option>
+                        </select>
+                    </div>
+
+                    <h3 class="mt-2">Training</h3>
+                    <button class="btn btn-primary" id="rd-btn-train" style="width:100%;">Train Model (Neural
+                        Network)</button>
+
+                    <div class="metrics-card mt-2">
+                        <h4>Test Accuracy</h4>
+                        <div class="loss-display highlight" id="rd-acc-display" style="font-size:2rem;">-- %</div>
+                        <h4 class="mt-2">Status</h4>
+                        <div id="rd-status" style="color:var(--text-secondary);">Waiting to train...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- CNN Visualizer Module (Redesigned as CNN Laboratory) -->
+    <template id="tpl-cnn-visualizer">
+        <div class="module-view" id="cnn-laboratory">
+            <button class="btn btn-secondary btn-back" onclick="window.App.goBack()"><i
+                    class="fa-solid fa-arrow-left"></i> Back to Explorer</button>
+
+            <div class="module-header story-header">
+                <h2>CNN Laboratory: <span class="highlight">Visual Pattern Discovery</span></h2>
+
+                <div class="module-story box-panel">
+                    <h4><i class="fa-solid fa-eye"></i> The Story</h4>
+                    <p>Convolutional Neural Networks (CNNs) "see" the world differently. Instead of looking at an entire
+                        image at once, they slide a small <b>Convolution Filter</b> (kernel) over pixels to extract
+                        patterns. These filters act like specialized magnifying glasses, finding edges, textures, and
+                        simple shapes that build up to complex understanding!</p>
+                </div>
+
+                <div class="module-theory box-panel">
+                    <h4><i class="fa-solid fa-graduation-cap"></i> Theory: Feature Extraction</h4>
+                    <ul style="font-size: 0.85rem; color: var(--text-secondary); padding-left: 1.2rem;">
+                        <li><strong>Convolution (Scanning)</strong>: A 3x3 kernel scans the image, multiplying pixels to
+                            detect specific features like vertical or horizontal edges.</li>
+                        <li><strong>Feature Maps</strong>: The result of convolution is a feature map (heatmap), showing
+                            where the filter "activated" on the image.</li>
+                        <li><strong>Max Pooling</strong>: A 2x2 window slides over the feature map, keeping only the
+                            brightest (max) pixels to shrink the image while retaining important patterns.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Redesigned CNN Grid -->
+            <div class="cnn-lab-grid" style="display:flex; flex-direction:column; gap:2rem;">
+                <!-- Row 1: Edge Detection Playground & Kernel Editor -->
+                <div class="module-grid-2col" style="align-items: stretch;">
+                    <div class="viz-panel"
+                        style="justify-content:center; align-items:center; flex-direction:row; gap:1.5rem; flex-wrap:wrap;">
+                        <div class="metrics-card" style="text-align:center;">
+                            <h4>Input Image (240x240)</h4>
+                            <div style="position:relative; margin-top:0.5rem;">
+                                <canvas id="cnn-input-canvas" width="240" height="240"
+                                    style="background:#000; border:2px solid rgba(0,240,255,0.3); border-radius:4px; image-rendering:pixelated;"></canvas>
+                                <div id="cnn-conv-sliding-window"
+                                    style="position:absolute; width:0; height:0; top:0; left:0; display:none; pointer-events:none;">
+                                    <div></div>
+                                    <div></div>
+                                    <div></div>
+                                    <div></div>
+                                    <div></div>
+                                    <div></div>
+                                    <div></div>
+                                    <div></div>
+                                    <div></div>
+                                    <div id="cnn-math-tooltip" class="cnn-math-tooltip">0.00</div>
+                                </div>
+                            </div>
+                            <div class="btn-group"
+                                style="margin-top:0.5rem; display:flex; justify-content:center; gap:0.5rem;">
+                                <button class="btn btn-outline" id="cnn-draw-btn" title="Draw Shape"
+                                    style="font-size:0.8rem; padding:0.4rem 0.8rem;"><i class="fa-solid fa-pen"></i>
+                                    Draw</button>
+                                <button class="btn btn-outline" id="cnn-clear-btn" title="Clear Canvas"
+                                    style="font-size:0.8rem; padding:0.4rem 0.8rem;"><i class="fa-solid fa-eraser"></i>
+                                    Clear</button>
+                                <button class="btn btn-outline" id="cnn-generate-shape-btn" title="Random Shape"
+                                    style="font-size:0.8rem; padding:0.4rem 0.8rem;"><i class="fa-solid fa-shapes"></i>
+                                    Random</button>
+                            </div>
+                        </div>
+
+                        <div
+                            style="text-align:center; color:var(--accent-primary); display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                            <div class="glowing-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+                            <span style="font-size:0.8rem; margin-top:0.5rem;">Convolution</span>
+                        </div>
+
+                        <div class="metrics-card" style="text-align:center; width:220px;">
+                            <h4>3×3 Kernel Editor</h4>
+                            <div id="cnn-kernel-grid" class="kernel-grid"
+                                style="display:grid; grid-template-columns:repeat(3, 1fr); gap:4px; margin: 1rem auto; width:140px; height:140px;">
+                                <!-- Inputs inserted via JS -->
+                            </div>
+                            <select id="cnn-filter-select" class="btn btn-secondary"
+                                style="width:100%; font-size:0.8rem; padding:0.4rem;">
+                                <option value="vertical">Vertical Edge</option>
+                                <option value="horizontal">Horizontal Edge</option>
+                                <option value="diagonal">Diagonal Edge</option>
+                                <option value="blur">Blur</option>
+                                <option value="sharpen">Sharpen</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="control-panel">
+                        <h3>Interactive Convolution</h3>
+                        <p style="font-size:0.85rem; color:var(--text-secondary);">Watch the convolution filter slide
+                            across the input image to generate the Primary Feature Map.</p>
+                        <button class="btn btn-primary" id="cnn-play-conv-btn"
+                            style="width:100%; margin-bottom:0.5rem;">
+                            <i class="fa-solid fa-play"></i> Animate Convolution
+                        </button>
+                        <div class="metrics-card"
+                            style="text-align:center; flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center;">
+                            <h4>Primary Feature Map</h4>
+                            <canvas id="cnn-primary-feature-map" width="200" height="200"
+                                style="margin-top:0.5rem; background:#000; border:2px solid rgba(255,0,85,0.3); border-radius:4px; image-rendering:pixelated;"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 3: Feature Map Explorer -->
+                <div class="viz-panel" style="min-height:auto;">
+                    <div style="text-align:center; margin-bottom:1rem;">
+                        <h3>Feature Map Explorer</h3>
+                        <p style="font-size:0.85rem; color:var(--text-secondary);">Real CNNs apply multiple filters
+                            simultaneously to extract a rich set of features.</p>
+                        <button class="btn btn-secondary mt-2" id="cnn-extract-features-btn">
+                            <i class="fa-solid fa-layer-group"></i> Extract Multiple Features
+                        </button>
+                    </div>
+                    <div id="cnn-multi-feature-grid"
+                        style="display:flex; flex-wrap:wrap; gap:1.5rem; justify-content:center; padding:1rem 0;">
+                        <!-- Generated via JS -->
+                    </div>
+                </div>
+
+                <!-- Row 2: Pooling and Classification -->
+                <div class="module-grid-2col" style="align-items: stretch; margin-bottom:2rem;">
+                    <div class="viz-panel"
+                        style="display:flex; justify-content:center; align-items:center; flex-direction:row; gap:1.5rem; flex-wrap:wrap; min-height: 250px;">
+                        <div class="metrics-card" style="text-align:center;">
+                            <h4>2x2 Max Pooling</h4>
+                            <div style="position:relative; margin-top:0.5rem; width:200px; height:200px;">
+                                <canvas id="cnn-pool-input-map" width="200" height="200"
+                                    style="background:#000; border:2px solid rgba(255,0,85,0.3); border-radius:4px; image-rendering:pixelated; width:100%; height:100%; display:block;"></canvas>
+                                <div id="cnn-pool-sliding-window"
+                                    style="position:absolute; width:0; height:0; top:0; left:0; display:none; pointer-events:none;">
+                                    <div></div>
+                                    <div></div>
+                                    <div></div>
+                                    <div></div>
+                                    <div id="cnn-pool-math-tooltip" class="cnn-math-tooltip">0.00</div>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" id="cnn-play-pool-btn"
+                                style="width:100%; margin-top:0.5rem; font-size:0.8rem; padding:0.4rem;">
+                                <i class="fa-solid fa-play"></i> Animate Pooling
+                            </button>
+                        </div>
+
+                        <div
+                            style="text-align:center; color:var(--accent-warning); display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                            <div class="glowing-arrow"
+                                style="color:var(--accent-warning); text-shadow:0 0 10px var(--accent-warning);"><i
+                                    class="fa-solid fa-arrow-right"></i></div>
+                            <span style="font-size:0.8rem; margin-top:0.5rem;">Downsample</span>
+                        </div>
+
+                        <div class="metrics-card" style="text-align:center;">
+                            <h4>Pooled Output</h4>
+                            <div
+                                style="display:flex; justify-content:center; align-items:center; width:100px; height:100px; margin: 2rem auto;">
+                                <canvas id="cnn-pooled-map" width="100" height="100"
+                                    style="display:block; background:#000; border:2px solid rgba(255,204,0,0.3); border-radius:4px; image-rendering:pixelated; width:100%; height:100%;"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="control-panel" style="min-height: 250px; display:flex; flex-direction:column;">
+                        <h3>Shape Classifier</h3>
+                        <p style="font-size:0.85rem; color:var(--text-secondary);">The pooled features are flattened and
+                            passed to a dense layer to classify the dominant shape pattern.</p>
+
+                        <div class="metrics-card mt-2"
+                            style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+                            <h4>Prediction Output</h4>
+                            <div style="position:relative; height:150px; width:100%; margin-top:0.5rem;">
+                                <canvas id="cnn-shape-chart" style="width:100%; height:100%;"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </template>
+
+
+    <!-- Backpropagation Explorer Module -->
+    <template id="tpl-backprop-explorer">
+        <div class="module-view">
+            <button class="btn btn-secondary btn-back" onclick="window.App.goBack()"><i
+                    class="fa-solid fa-arrow-left"></i> Back to Explorer</button>
+
+            <div class="module-header story-header">
+                <h2>Backprop Explorer: <span class="highlight">The Engine of Learning</span></h2>
+
+                <div class="module-story box-panel">
+                    <h4><i class="fa-solid fa-wave-square"></i> The Story</h4>
+                    <p>How does a Neural Network actually "learn"? It doesn't magically know the answer. It guesses! If
+                        it guesses wrong, it calculates exactly how wrong it was (the Loss) and mathematically traces
+                        that error backwards through the network to figure out who is responsible, adjusting the weights
+                        slightly to be better next time.</p>
+                </div>
+
+                <div class="module-theory box-panel">
+                    <h4><i class="fa-solid fa-lightbulb"></i> The Theory</h4>
+                    <p>Backpropagation leverages the Chain Rule from Calculus.</p>
+                    <ul style="margin-left: 1.5rem; color: var(--text-secondary); font-size: 0.9rem;">
+                        <li><strong>Forward Pass:</strong> Data flows input → hidden → output. We make a prediction.
+                        </li>
+                        <li><strong>Loss Calculation:</strong> We compare the prediction to the true label to get the
+                            error.</li>
+                        <li><strong>Backward Pass (Gradients):</strong> The error ripples backwards. We calculate the
+                            derivative of the loss with respect to every single weight, telling the network which
+                            direction to nudge the dials to minimize the error!</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="module-grid-2col">
+                <div class="viz-panel" style="display:flex; flex-direction:column; gap:1rem;">
+                    <div
+                        style="flex:1; min-height:360px; background:rgba(0,0,0,0.3); border-radius:8px; position:relative;">
+                        <canvas id="dl-backprop-canvas"
+                            style="position:absolute; top:0; left:0; width:100%; height:100%;"></canvas>
+                    </div>
+                </div>
+
+                <div class="control-panel">
+                    <div id="dl-panel-backprop-explorer">
+                        <h3>Backpropagation Controls</h3>
+                        <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:0.5rem;">
+                            This is an <strong>illustrative</strong> network: the math is simplified so that you can
+                            focus on the flow of information.</p>
+                        <button class="btn btn-primary" id="dl-backprop-play-btn"
+                            style="width:100%; margin-bottom:0.5rem;">
+                            <i class="fa-solid fa-play"></i> Play Backprop Step
+                        </button>
+                        <button class="btn btn-outline" id="dl-backprop-reset-btn" style="width:100%;">
+                            <i class="fa-solid fa-rotate"></i> Reset View
+                        </button>
+                        <div class="metrics-card mt-2">
+                            <h4>Step Narration</h4>
+                            <p id="dl-backprop-status" style="margin-top:0.25rem; color:var(--text-secondary);">
+                                Press "Play Backprop Step" to watch activations flow forward, loss compute, and
+                                gradients ripple backward.
+                            </p>
+                        </div>
+                        <div class="metrics-card mt-2">
+                            <h4>Concept Checklist</h4>
+                            <ul style="margin-left:1.25rem; font-size:0.85rem; color:var(--text-secondary);">
+                                <li>Forward pass: Inputs → Hidden → Output</li>
+                                <li>Loss: Compare prediction with target</li>
+                                <li>Gradients: ∂Loss/∂Weights flowing backwards</li>
+                                <li>Weight Updates: New weights after gradient step</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Activation Explorer Module -->
+    <template id="tpl-activation-explorer">
+        <div class="module-view">
+            <button class="btn btn-secondary btn-back" onclick="window.App.goBack()"><i
+                    class="fa-solid fa-arrow-left"></i> Back to Explorer</button>
+
+            <div class="module-header story-header">
+                <h2>Activation Explorer: <span class="highlight">Non-linear Magic</span></h2>
+
+                <div class="module-story box-panel">
+                    <h4><i class="fa-solid fa-chart-line"></i> The Story</h4>
+                    <p>If you stack a hundred flat layers of math on top of each other, the end result is still just one
+                        flat layer of math. To build a "Deep" Neural Network that can learn complex curves and bend
+                        space, you have to inject non-linear "Activation Functions" between the layers to warp the
+                        signals.</p>
+                </div>
+
+                <div class="module-theory box-panel">
+                    <h4><i class="fa-solid fa-lightbulb"></i> The Theory</h4>
+                    <p>Activation functions decide whether a neuron should "fire" or not.</p>
+                    <ul style="margin-left: 1.5rem; color: var(--text-secondary); font-size: 0.9rem;">
+                        <li><strong>ReLU (Rectified Linear Unit):</strong> If the signal is negative, it turns it to 0.
+                            If it's positive, it lets it pass through unchanged. Surprisingly simple, yet the backbone
+                            of modern Deep Learning!</li>
+                        <li><strong>Sigmoid / Tanh:</strong> Squashes infinite numbers into a tight curve between 0 and
+                            1 (or -1 and 1). Great for probabilities, but suffers from "vanishing gradients" on the flat
+                            edges.</li>
+                        <li><strong>Softmax:</strong> Converts a raw list of scores into a perfect probability
+                            distribution that adds up to 100%. Usually used at the very end of a network to pick a
+                            class.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="module-grid-2col">
+                <div class="viz-panel" style="display:flex; flex-direction:column; gap:1rem;">
+                    <!-- Activation Function Explorer -->
+                    <div style="height:240px; background:rgba(0,0,0,0.3); border-radius:8px; padding:0.5rem;">
+                        <h4 style="font-size:0.9rem; margin-bottom:0.25rem;">Activation Curve</h4>
+                        <div style="position:relative; width:100%; height:190px;">
+                            <canvas id="dl-activation-curve-chart"
+                                style="position:absolute; top:0; left:0; right:0; bottom:0;"></canvas>
+                        </div>
+                    </div>
+                    <div
+                        style="height:200px; display:grid; grid-template-columns: 1.2fr 0.8fr; gap:0.75rem; align-items:stretch;">
+                        <div class="metrics-card">
+                            <h4>Single Input Probe</h4>
+                            <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:0.25rem;">
+                                Drag the slider to feed an input value into the selected activation and see its output.
+                            </p>
+                            <div class="slider-group">
+                                <label>Input x: <span id="dl-activation-input-val">0.00</span></label>
+                                <input type="range" id="dl-activation-input-slider" min="-5" max="5" step="0.05"
+                                    value="0">
+                            </div>
+                            <h4 class="mt-2">Output f(x): <span id="dl-activation-output-val"
+                                    class="highlight">0.000</span></h4>
+                        </div>
+                        <div class="metrics-card">
+                            <h4>Softmax Playground</h4>
+                            <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:0.25rem;">
+                                Adjust raw scores (logits) and see how Softmax converts them into probabilities.</p>
+                            <div style="display:flex; gap:0.25rem; margin-bottom:0.25rem;">
+                                <input type="number" id="dl-softmax-a" step="0.1" value="1"
+                                    style="flex:1; padding:0.25rem; background:rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.1); color:white;">
+                                <input type="number" id="dl-softmax-b" step="0.1" value="2"
+                                    style="flex:1; padding:0.25rem; background:rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.1); color:white;">
+                                <input type="number" id="dl-softmax-c" step="0.1" value="0"
+                                    style="flex:1; padding:0.25rem; background:rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.1); color:white;">
+                            </div>
+                            <div style="position:relative; width:100%; height:120px;">
+                                <canvas id="dl-softmax-bar-chart"
+                                    style="position:absolute; top:0; left:0; right:0; bottom:0;"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-panel">
+                    <div id="dl-panel-activation-explorer">
+                        <h3>Activation Controls</h3>
+                        <div class="slider-group">
+                            <label>Activation Type</label>
+                            <select id="dl-activation-select" class="btn btn-secondary"
+                                style="width:100%; text-align:left; padding:0.5rem;">
+                                <option value="relu">ReLU</option>
+                                <option value="sigmoid" selected>Sigmoid</option>
+                                <option value="tanh">Tanh</option>
+                                <option value="softmax">Softmax (vector)</option>
+                            </select>
+                        </div>
+                        <div class="metrics-card mt-2">
+                            <h4>Hint</h4>
+                            <p style="font-size:0.85rem; color:var(--text-secondary);">
+                                Try switching between ReLU and Tanh while probing negative inputs. Notice how ReLU kills
+                                negative values (sparse activations) while Sigmoid and Tanh keep them alive but
+                                squashed.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Deep NN Playground Module -->
+    <template id="tpl-dnn-playground">
+        <div class="module-view">
+            <button class="btn btn-secondary btn-back" onclick="window.App.goBack()"><i
+                    class="fa-solid fa-arrow-left"></i> Back to Explorer</button>
+
+            <div class="module-header story-header">
+                <h2>Deep NN Playground: <span class="highlight">The Universal Approximator</span></h2>
+
+                <div class="module-story box-panel">
+                    <h4><i class="fa-solid fa-layer-group"></i> The Story</h4>
+                    <p>Can an algorithm separate a cluster of blue dots surrounded completely by red dots? A straight
+                        line fails miserably. But by stacking completely linear equations on top of non-linear
+                        "Activation Functions", you can bend, twist, and warp the decision boundary to fit almost any
+                        shape in the universe.</p>
+                </div>
+
+                <div class="module-theory box-panel">
+                    <h4><i class="fa-solid fa-lightbulb"></i> The Theory</h4>
+                    <p>Neural Networks acts as universal function approximators.</p>
+                    <ul style="margin-left: 1.5rem; color: var(--text-secondary); font-size: 0.9rem;">
+                        <li><strong>Hidden Space:</strong> Each dense layer projects the input data into a new
+                            mathematical dimension. The network bends the coordinate system itself until the data
+                            becomes easily separable.</li>
+                        <li><strong>Learning Rate:</strong> Controls how aggressively the network updates its internal
+                            weights via Backpropagation. Too high, it explodes. Too low, it stalls forever.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="module-grid-2col">
+                <div class="viz-panel" style="display:flex; flex-direction:column; gap:1rem;">
+                    <!-- Network Architecture Graph -->
+                    <div
+                        style="flex:0.6; min-height:240px; background:rgba(0,0,0,0.3); border-radius:8px; position:relative;">
+                        <canvas id="dl-dnn-graph-canvas"
+                            style="position:absolute; top:0; left:0; width:100%; height:100%;"></canvas>
+                    </div>
+
+                    <!-- Decision Boundary Map -->
+                    <div
+                        style="flex:1; min-height:300px; background:rgba(0,0,0,0.3); border-radius:8px; position:relative;">
+                        <canvas id="dl-dnn-boundary-canvas"
+                            style="position:absolute; top:0; left:0; width:100%; height:100%;"></canvas>
+                    </div>
+                </div>
+
+                <div class="control-panel">
+                    <div id="dl-panel-dnn-playground">
+                        <h3>Model Architecture</h3>
+                        <div class="metrics-card mt-2">
+                            <button class="btn btn-primary" id="dl-dnn-btn-train"
+                                style="width:100%; margin-bottom:0.5rem;">
+                                <i class="fa-solid fa-play"></i> Train Network
+                            </button>
+                            <button class="btn btn-outline" id="dl-dnn-btn-reset"
+                                style="width:100%; margin-bottom:0.5rem;">
+                                <i class="fa-solid fa-rotate-left"></i> Reset
+                            </button>
+                        </div>
+
+                        <div class="metrics-card mt-2">
+                            <h4>Training Stats</h4>
+                            <div style="display:flex; justify-content:space-between; margin-top:0.5rem;">
+                                <span>Epochs: <span id="dl-dnn-epoch-display" class="highlight">0</span></span>
+                                <span>Loss: <span id="dl-dnn-loss-display"
+                                        style="color:var(--loss-color);">0.000</span></span>
+                            </div>
+                        </div>
+
+                        <div class="metrics-card mt-2">
+                            <h4>Hyperparameters</h4>
+                            <div class="slider-group" style="margin-top:0.5rem;">
+                                <label>Learning Rate: <span id="dl-dnn-lr-val">0.05</span></label>
+                                <input type="range" id="dl-dnn-lr-slider" min="0.001" max="0.5" step="0.001"
+                                    value="0.05">
+                            </div>
+                            <div class="slider-group mt-2">
+                                <label>Activation</label>
+                                <select id="dl-dnn-activation-select" class="btn btn-secondary"
+                                    style="width:100%; text-align:left; padding:0.5rem;">
+                                    <option value="relu">ReLU</option>
+                                    <option value="sigmoid" selected>Sigmoid</option>
+                                    <option value="tanh">Tanh</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="metrics-card mt-2">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <h4>Hidden Layers</h4>
+                                <button class="btn btn-outline" id="dl-dnn-btn-add-layer"
+                                    style="padding:0.2rem 0.5rem; font-size:0.8rem;">+ Add Layer</button>
+                            </div>
+                            <div id="dl-dnn-layers-control"
+                                style="margin-top:0.5rem; display:flex; flex-direction:column; gap:0.5rem;">
+                                <!-- Layers populated via JS -->
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Global AI Tutor UI (Hidden by default) -->
+    <div id="ai-tutor" class="ai-tutor hidden">
+        <div class="tutor-header">
+            <i class="fa-solid fa-robot"></i> ML Assist
+            <button id="close-tutor" aria-label="Close Assistant"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="tutor-messages" id="tutor-messages">
+            <div class="message system">Hi! I'm your AI tutor. Run an experiment and I'll explain what's happening.
+            </div>
+        </div>
+        <div class="tutor-input">
+            <input type="text" id="tutor-chat-input" placeholder="Ask about this model..."
+                aria-label="Ask the AI Tutor">
+            <button id="tutor-send"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <template id="tpl-battle-arena">
+        <div class="module-view">
+            <button class="btn btn-secondary btn-back" onclick="window.App.goBack()"><i
+                    class="fa-solid fa-arrow-left"></i> Back to Explorer</button>
+            <div class="module-header story-header">
+                <h2>ML Battle Arena: <span class="highlight">Algorithm Showdown</span></h2>
+
+                <div class="module-story box-panel">
+                    <h4><i class="fa-solid fa-book-open"></i> The Story</h4>
+                    <p>It all comes down to this. You've met the logistic regression straight-shooter, the complex
+                        neural network brain, and the wise random forest crowd. Now, it's time to see who reigns
+                        supreme. Select an impossible dataset and pick two algorithms to battle head-to-head in
+                        real-time.</p>
+                </div>
+            </div>
+
+            <!-- VS Setup -->
+            <div
+                style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.3); padding:1rem; border-radius:var(--border-radius-md); margin-bottom:1rem;">
+                <div style="flex:1;">
+                    <label style="color:var(--text-secondary); display:block; margin-bottom:0.5rem;">Fighter 1
+                        (Red)</label>
+                    <select id="ba-fighter-1" class="btn btn-secondary" style="width:100%; text-align:left;">
+                        <option value="logistic">Logistic Regression</option>
+                        <option value="tree">Decision Tree</option>
+                        <option value="forest">Random Forest</option>
+                        <option value="nn">Neural Network</option>
+                    </select>
+                </div>
+                <div style="flex:0.5; text-align:center;">
+                    <h1 style="color:var(--accent-primary); font-family:var(--font-display); font-style:italic;">VS</h1>
+                </div>
+                <div style="flex:1;">
+                    <label style="color:var(--text-secondary); display:block; margin-bottom:0.5rem;">Fighter 2
+                        (Cyan)</label>
+                    <select id="ba-fighter-2" class="btn btn-secondary" style="width:100%; text-align:left;">
+                        <option value="logistic">Logistic Regression</option>
+                        <option value="tree" selected>Decision Tree</option>
+                        <option value="forest">Random Forest</option>
+                        <option value="nn">Neural Network</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="module-grid-2col">
+                <!-- Data Setup & Results -->
+                <div class="control-panel">
+                    <h3>Arena Settings</h3>
+                    <div class="slider-group">
+                        <label>Dataset Shape</label>
+                        <select id="ba-dataset-type" class="btn btn-secondary" style="width:100%; text-align:left;">
+                            <option value="moons">Two Moons (Non-linear)</option>
+                            <option value="circles">Concentric Circles (Complex)</option>
+                            <option value="blobs">Linear Blobs (Simple)</option>
+                        </select>
+                    </div>
+
+                    <button class="btn btn-primary mt-2" id="ba-btn-fight"
+                        style="width:100%; padding:1rem; font-weight:bold; font-size:1.1rem;"><i
+                            class="fa-solid fa-play"></i> START BATTLE</button>
+
+                    <div class="metrics-card mt-2" style="border-left: 4px solid #ff0055;">
+                        <h4 id="ba-name-1">Fighter 1 Stats</h4>
+                        <div style="display:flex; justify-content:space-between; margin-top:0.5rem;">
+                            <span>Accuracy:</span>
+                            <span id="ba-acc-1" style="color:#ff0055; font-weight:bold;">0%</span>
+                        </div>
+                    </div>
+
+                    <div class="metrics-card mt-2" style="border-left: 4px solid #00f0ff;">
+                        <h4 id="ba-name-2">Fighter 2 Stats</h4>
+                        <div style="display:flex; justify-content:space-between; margin-top:0.5rem;">
+                            <span>Accuracy:</span>
+                            <span id="ba-acc-2" style="color:#00f0ff; font-weight:bold;">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Split Screen Canvas -->
+                <div class="viz-panel" style="display:flex; gap:1rem; background:transparent;">
+                    <div
+                        style="flex:1; position:relative; background:rgba(0,0,0,0.3); border-radius:8px; overflow:hidden; border: 2px solid #ff0055;">
+                        <span
+                            style="position:absolute; top:10px; left:10px; z-index:10; background:rgba(0,0,0,0.7); padding:5px 10px; border-radius:4px; font-size:0.8rem; color:#ff0055;">Fighter
+                            1 Vision</span>
+                        <canvas id="ba-canvas-1"
+                            style="width:100%; height:100%; min-height:400px; display:block;"></canvas>
+                    </div>
+                    <div
+                        style="flex:1; position:relative; background:rgba(0,0,0,0.3); border-radius:8px; overflow:hidden; border: 2px solid #00f0ff;">
+                        <span
+                            style="position:absolute; top:10px; right:10px; z-index:10; background:rgba(0,0,0,0.7); padding:5px 10px; border-radius:4px; font-size:0.8rem; color:#00f0ff;">Fighter
+                            2 Vision</span>
+                        <canvas id="ba-canvas-2"
+                            style="width:100%; height:100%; min-height:400px; display:block;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- ══════════ FEEDBACK & MESSAGE ══════════ -->
+        <hr style="border: none; border-top: 1px solid rgba(255, 255, 255, 0.1); margin: 3rem 0;">
+        <section id="feedback" class="section planet-section" data-planet="feedback">
+            <div class="section-header">
+                <div class="planet-icon planet-red" style="box-shadow: 0 0 20px rgba(99, 102, 241, 0.5);">�</div>
+                <h2 class="section-title">Feedback & Suggestions</h2>
+                <p class="section-subtitle">If you have ideas, bug reports, or suggestions for improving ResearchAI,
+                    feel free to send a message.</p>
+            </div>
+            <div class="section-content contact-layout" style="justify-content: center;">
+                <div class="glass-card form-card reveal-element" style="width: 100%; max-width: 600px;">
+                    <form id="feedback-form">
+                        <div class="form-group">
+                            <label for="feedback-name">Name (optional)</label>
+                            <input type="text" id="feedback-name" name="name" placeholder="Your Name"
+                                autocomplete="name">
+                        </div>
+                        <div class="form-group">
+                            <label for="feedback-email">Email (optional)</label>
+                            <input type="email" id="feedback-email" name="email" placeholder="Your Email"
+                                autocomplete="email">
+                        </div>
+                        <div class="form-group">
+                            <label for="feedback-message">Message <span style="color: #ff4d4d;">*</span></label>
+                            <textarea id="feedback-message" name="message" rows="4" maxlength="1000"
+                                placeholder="Share your thoughts, report a bug, or suggest a feature..."
+                                required></textarea>
+                            <small id="char-count"
+                                style="display: block; text-align: right; margin-top: 0.2rem; color: var(--text-secondary);">0
+                                / 1000</small>
+                        </div>
+                        <button type="submit" class="cta-button" id="feedback-submit-btn">Send Feedback</button>
+                        <p
+                            style="text-align: center; margin-top: 1rem; color: var(--text-secondary); font-size: 0.85rem;">
+                            Your message goes directly to the creator and helps improve ResearchAI.
+                        </p>
+                        <div id="feedback-status"
+                            style="margin-top: 1rem; text-align: center; font-weight: bold; display: none;"></div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer id="footer">
+            <p>© 2026 PlayML. Created by Jafrin Alam Prima &bull; <a href="https://japrima.com" target="_blank"
+                    class="footer-creator-link">Learn more about the creator</a></p>
+        </footer>
+
+        <!-- ══════════ HIDDEN EASTER EGG ══════════ -->
+        <div id="easter-egg" title="What's this data fragment?">📊</div>
+        <section id="hidden-research" class="section" style="display:none;">
+            <div class="glass-card reveal-element" style="max-width:800px;margin:auto;padding:2rem;">
+                <h2 class="neon-text">🔓 Secret Research Vision</h2>
+                <p>You've discovered a hidden data fragment floating in the cosmos!</p>
+                <p>Prima's long-term research vision is to develop <strong>Explainable AI systems</strong> that bridge
+                    the gap between complex machine learning models and real-world decision-making — especially in
+                    healthcare, education, and humanitarian contexts.</p>
+                <p>She envisions a future where AI is not a black box but a transparent partner, empowering communities
+                    with data-driven insights that are understandable, ethical, and actionable.</p>
+                <p><em>"Data is the new telescope — it lets us see what was always there but never understood."</em></p>
+            </div>
+        </section>
+    </template>
+
+    <!-- External Libraries -->
+    <!-- GSAP for animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <!-- Three.js for 3D Backgrounds / AI Brain -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- TensorFlow.js for ML in browser -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.10.0/dist/tf.min.js"></script>
+
+    <!-- D3 and Chart.js for data visualization -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Application Scripts -->
+    <script src="js/animations.js"></script>
+    <script src="js/gamification.js"></script>
+    <script src="js/ml-simulations.js"></script>
+    <script src="js/modules/linear-regression.js"></script>
+    <script src="js/modules/logistic-regression.js"></script>
+    <script src="js/modules/k-means.js"></script>
+    <script src="js/modules/neural-builder.js"></script>
+    <script src="js/modules/decision-trees.js"></script>
+    <script src="js/modules/random-forest.js"></script>
+    <script src="js/modules/reinforcement-learning.js"></script>
+    <script src="js/modules/brain-mode.js"></script>
+    <script src="js/modules/time-machine.js"></script>
+    <script src="js/modules/custom-dataset.js"></script>
+    <script src="js/modules/real-data.js"></script>
+    <script src="js/modules/battle-arena.js"></script>
+    <script src="js/modules/mnist_weights.js"></script>
+    <script src="js/modules/cnn-ml.js"></script>
+    <script src="js/modules/cnn-visualizer.js"></script>
+
+    <script src="js/modules/backprop-explorer.js"></script>
+    <script src="js/modules/activation-explorer.js"></script>
+    <script src="js/modules/dnn-playground.js"></script>
+    <script src="js/modules/dl-studio.js"></script>
+    <script src="js/tutor.js"></script>
+    <!-- Core Utilities -->
+    <script src="js/utils/url-state.js"></script>
+    <script src="js/utils/param-info.js"></script>
+    <script src="js/utils/data-splitter.js"></script>
+    <script src="js/utils/replay-manager.js"></script>
+    <script src="js/utils/model-explainer.js"></script>
+    <script src="js/components/metrics-panel.js"></script>
+
+    <script src="js/modules/fit-simulator.js"></script>
+    <script src="js/modules/feature-explainer.js"></script>
+    <script src="js/modules/challenge-mode.js"></script>
+    <script src="js/modules/real-data.js"></script>
+    <script src="js/app.js"></script>
+    <!-- Fit Simulator Template -->
+    <template id="tpl-fit-simulator">
+        <div class="module-view">
+            <button class="btn btn-secondary btn-back" onclick="window.App.goBack()"><i
+                    class="fa-solid fa-arrow-left"></i> Back</button>
+            <div class="module-header story-header">
+                <h2>Overfitting vs Underfitting <span class="highlight">Visualizer</span></h2>
+                <div class="module-story box-panel">
+                    <h4><i class="fa-solid fa-graduation-cap"></i> Generalization</h4>
+                    <p>Can a model learn TOO much? When a machine overthinks, it starts memorizing noise instead of
+                        learning patterns. This is called Overfitting.</p>
+                </div>
+            </div>
+            <div class="module-grid-2col">
+                <div class="viz-panel">
+                    <div style="flex:1; position:relative; min-height:400px;">
+                        <canvas id="fit-chart"></canvas>
+                    </div>
+                    <div id="fit-explanation" class="mt-2"
+                        style="font-style:italic; color:var(--text-secondary); background:rgba(0,0,0,0.2); padding:1rem; border-radius:8px;">
+                        Fit a model to see analysis.
+                    </div>
+                </div>
+                <div class="control-panel" style="max-height: calc(100vh - 200px); overflow-y: auto;">
+                    <h3>Model Complexity</h3>
+                    <div class="slider-group">
+                        <label>Complexity Level: <span id="fit-complexity-val">5</span></label>
+                        <input type="range" id="fit-complexity-slider" min="1" max="20" step="1" value="5">
+                        <p style="font-size: 0.8rem; color: var(--text-secondary);">1-5: Underfit (Simple)<br>6-14:
+                            Balanced<br>15-20: Overfit (Complex)</p>
+                    </div>
+
+                    <div class="metrics-card mt-2">
+                        <h4>Training Metrics</h4>
+                        <div style="position: relative; height: 150px; width: 100%;">
+                            <canvas id="loss-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons" style="display:flex; flex-direction:column; gap:0.5rem;">
+                        <button class="btn btn-primary" id="fit-btn-train">Run Experiment</button>
+                        <button class="btn btn-secondary" id="fit-btn-reset">New Noise Pattern</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Feature Explainer Template -->
+    <template id="tpl-feature-explainer">
+        <div class="module-view">
+            <button class="btn btn-secondary btn-back" onclick="window.App.goBack()"><i
+                    class="fa-solid fa-arrow-left"></i> Back</button>
+            <div class="module-header story-header">
+                <h2>Feature Engineering <span class="highlight">Explainer</span></h2>
+                <div class="module-story box-panel">
+                    <h4><i class="fa-solid fa-house"></i> Multi-Variable Logic</h4>
+                    <p>In the real world, price isn't just about size. It's about age, rooms, and location. Which
+                        feature matters most? Let's find out.</p>
+                </div>
+            </div>
+            <div class="module-grid-2col">
+                <div class="viz-panel">
+                    <div style="height:300px;"><canvas id="fe-chart"></canvas></div>
+                    <div id="fe-explanation" class="mt-2" id="explanation-output">Click Analyze to start.</div>
+                </div>
+                <div class="control-panel">
+                    <h3>Regression Analysis</h3>
+                    <button class="btn btn-primary" id="fe-btn-analyze">Run Importance Analysis</button>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Challenge Mode Template -->
+    <template id="tpl-challenge-mode">
+        <div class="module-view">
+            <button class="btn btn-secondary btn-back" onclick="window.App.goBack()"><i
+                    class="fa-solid fa-arrow-left"></i> Back</button>
+            <div class="section-header">
+                <h2>Mission <span class="highlight">Control</span></h2>
+                <p>Complete training challenges to earn higher rank and unlock advanced simulations.</p>
+            </div>
+            <div id="challenge-list" style="max-width:800px; margin:0 auto; display:grid; gap:1.5rem;">
+                <!-- Levels injected via JS -->
+            </div>
+        </div>
+    </template>
+    <!-- Real Data Template -->
+    <template id="tpl-real-data">
+        <div class="module-view">
+            <button class="btn btn-secondary btn-back" onclick="window.App.goBack()"><i
+                    class="fa-solid fa-arrow-left"></i> Back</button>
+            <div class="section-header">
+                <h2>Real-World <span class="highlight">Data Hub</span></h2>
+                <p>Pick a real-world dataset and see how your models handle complexity.</p>
+            </div>
+            <div id="data-library-list"
+                style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:2rem;">
+                <!-- Datasets injected here -->
+            </div>
+        </div>
+    </template>
+</body>
+
+</html>
